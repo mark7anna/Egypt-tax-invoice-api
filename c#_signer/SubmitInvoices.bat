@@ -1,7 +1,6 @@
-set "app_dir=%~dp0"
+set "app_dir=D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#_signer"
 
-@REM Replace 60906090 with your token PIN and "Egypt Trust Sealing CA" with your certificate issuer.
-call "%app_dir%\publish\EInvoicingSigner.exe"  "%app_dir%" 60906090 "Egypt Trust Sealing CA"
+call "%app_dir%\publish\SignerApp.exe" "%app_dir%" 11111111 "Egypt Trust CA G6" JSON
 
-@REM uncomment the below line if you need to pause the cmd screen after it finishes to debug or read output.
+@REM Pause for debugging
 @REM PAUSE

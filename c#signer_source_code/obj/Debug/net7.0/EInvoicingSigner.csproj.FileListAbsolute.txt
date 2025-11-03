@@ -1,0 +1,4 @@
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\obj\Debug\net7.0\EInvoicingSigner.csproj.AssemblyReference.cache
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\obj\Debug\net7.0\EInvoicingSigner.GeneratedMSBuildEditorConfig.editorconfig
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\obj\Debug\net7.0\EInvoicingSigner.csproj.CoreCompileInputs.cache
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\obj\Debug\net7.0\EInvoicingSigner.sourcelink.json

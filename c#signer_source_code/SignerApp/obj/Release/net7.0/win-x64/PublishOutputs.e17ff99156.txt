@@ -1,0 +1,11 @@
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\SignerApp\publish\SignerApp.exe
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\SignerApp\publish\SignerApp.dll
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\SignerApp\publish\SignerApp.deps.json
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\SignerApp\publish\SignerApp.runtimeconfig.json
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\SignerApp\publish\SignerApp.pdb
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\SignerApp\publish\Microsoft.Bcl.Cryptography.dll
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\SignerApp\publish\Newtonsoft.Json.dll
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\SignerApp\publish\Pkcs11Interop.dll
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\SignerApp\publish\BouncyCastle.Crypto.dll
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\SignerApp\publish\System.Formats.Asn1.dll
+D:\mrksht\Work\ErrorX\Egypt-tax-invoice-api\c#signer_source_code\SignerApp\publish\System.Security.Cryptography.Pkcs.dll
