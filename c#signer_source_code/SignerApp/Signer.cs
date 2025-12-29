@@ -23,6 +23,7 @@ using System.Xml.Linq;
 using System.IO;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
+using Net.Pkcs11Interop.HighLevelAPI40;
 
 public class TokenSigner
 {
@@ -36,6 +37,7 @@ public class TokenSigner
 
     private static TokenSigner? tokenSigner;
 
+
     public static void Main(string[] args)
     {
         try
@@ -43,25 +45,25 @@ public class TokenSigner
             tokenSigner = new TokenSigner();
             Console.WriteLine("TokenSigner initialized.");
 
+            // Ask for folder path
             if (args == null || args.Length == 0)
             {
-                tokenSigner.ListCertificates();
-                Console.WriteLine("Help:");
-                Console.WriteLine("First argument is the folder path.");
-                Console.WriteLine("Second argument is the token pin.");
-                Console.WriteLine("Third argument is the certificate issuer.");
-                Console.WriteLine("Fourth argument is the format e.g XML or JSON.");
-                return;
+                Console.Write("Enter the folder path containing JSON/XML: ");
+                string? pathInput = Console.ReadLine();
+                args = new string[] { pathInput ?? "" };
             }
 
             string path = args[0];
             Console.WriteLine($"Input folder: {path}");
 
-            if (args.Length >= 2) tokenSigner.TokenPin = args[1];
+            // Prompt for Token PIN securely
+            Console.Write("Enter your token PIN: ");
+            tokenSigner.TokenPin = ReadPassword();
+            Console.WriteLine("PIN received.");
+
             if (args.Length >= 3) tokenSigner.TokenCertificate = args[2];
             if (args.Length >= 4) tokenSigner.InputFileFormat = args[3].ToUpper();
 
-            Console.WriteLine($"Token PIN: {tokenSigner.TokenPin}");
             Console.WriteLine($"Certificate: {tokenSigner.TokenCertificate}");
             Console.WriteLine($"Requested format: {tokenSigner.InputFileFormat}");
 
@@ -89,6 +91,30 @@ public class TokenSigner
         }
     }
 
+    /// <summary>
+    /// Reads password securely from console without showing input
+    /// </summary>
+    private static string ReadPassword()
+    {
+        StringBuilder input = new StringBuilder();
+        ConsoleKeyInfo key;
+
+        do
+        {
+            key = Console.ReadKey(true);
+            if (key.Key == ConsoleKey.Backspace && input.Length > 0)
+            {
+                input.Remove(input.Length - 1, 1);
+            }
+            else if (!char.IsControl(key.KeyChar))
+            {
+                input.Append(key.KeyChar);
+            }
+        } while (key.Key != ConsoleKey.Enter);
+
+        Console.WriteLine();
+        return input.ToString();
+    }
     private void ProcessXML(string path)
     {
         Console.WriteLine("Processing XML...");
@@ -236,12 +262,9 @@ public class TokenSigner
         Pkcs11InteropFactories factories = new Pkcs11InteropFactories();
         using IPkcs11Library pkcs11Library = factories.Pkcs11LibraryFactory.LoadPkcs11Library(factories, DllLibPath, AppType.MultiThreaded);
 
+        // Find first slot with token present
         ISlot slot = pkcs11Library.GetSlotList(SlotsType.WithTokenPresent).FirstOrDefault();
-        if (slot == null)
-        {
-            Console.WriteLine("No slots found.");
-            return "No slots found";
-        }
+        if (slot == null) throw new Exception("No hardware token found.");
         Console.WriteLine($"Slot found: {slot.SlotId}");
 
         using var session = slot.OpenSession(SessionType.ReadWrite);
@@ -250,37 +273,30 @@ public class TokenSigner
             session.Login(CKU.CKU_USER, Encoding.UTF8.GetBytes(TokenPin));
             Console.WriteLine("Logged into token.");
 
-            X509Store store = new X509Store(StoreName.My, StoreLocation.CurrentUser);
-            store.Open(OpenFlags.MaxAllowed);
-            var foundCerts = store.Certificates.Find(X509FindType.FindByIssuerName, TokenCertificate, false);
+            // Find certificate object on the token
+            List<IObjectAttribute> certAttributes = new List<IObjectAttribute>
+        {
+            new ObjectAttribute(CKA.CKA_CLASS, CKO.CKO_CERTIFICATE),
+            new ObjectAttribute(CKA.CKA_LABEL, TokenCertificate) // token certificate label
+        };
 
-            if (foundCerts.Count == 0)
-            {
-                Console.WriteLine("No certificate found.");
-                store.Close();
-                return "No certificate found";
-            }
+            var certObjects = session.FindAllObjects(certAttributes);
+            if (certObjects.Count == 0) throw new Exception("Certificate not found on token.");
 
-            X509Certificate2 certForSigning = foundCerts[0];
-            Console.WriteLine($"Found certificate: {certForSigning.Subject}");
-            store.Close();
+            // Read certificate value
+            byte[] certBytes = session.GetAttributeValue(certObjects[0], new List<CKA> { CKA.CKA_VALUE })[0].GetValueAsByteArray();
+            X509Certificate2 certForSigning = new X509Certificate2(certBytes);
+            Console.WriteLine($"Found certificate on token: {certForSigning.Subject}");
 
+            // Sign CMS
             ContentInfo content = new ContentInfo(new Oid("1.2.840.113549.1.7.5"), data);
             SignedCms cms = new SignedCms(content, true);
 
-            EssCertIDv2 essCert = new EssCertIDv2(
-                new Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier(
-                    new DerObjectIdentifier("1.2.840.113549.1.9.16.2.47")),
-                HashBytes(certForSigning.RawData)
-            );
-            SigningCertificateV2 signingCert = new SigningCertificateV2(new EssCertIDv2[] { essCert });
-
             CmsSigner signer = new CmsSigner(certForSigning)
             {
-                DigestAlgorithm = new Oid("2.16.840.1.101.3.4.2.1")
+                DigestAlgorithm = new Oid("2.16.840.1.101.3.4.2.1") // SHA256
             };
             signer.SignedAttributes.Add(new Pkcs9SigningTime(DateTime.UtcNow));
-            signer.SignedAttributes.Add(new AsnEncodedData(new Oid("1.2.840.113549.1.9.16.2.47"), signingCert.GetEncoded()));
 
             cms.ComputeSignature(signer);
             Console.WriteLine("CMS signature computed.");
@@ -301,7 +317,6 @@ public class TokenSigner
             }
         }
     }
-
     public void ListCertificates()
     {
         Console.WriteLine("Listing certificates in CurrentUser\\My store...");

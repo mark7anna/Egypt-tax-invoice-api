@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SignerApp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a10942cac30cc8953e9b8ea43af27de93d9c1961")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+684eee614f430b71f2cbf87e9b5f7e3325607521")]
 [assembly: System.Reflection.AssemblyProductAttribute("SignerApp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SignerApp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
